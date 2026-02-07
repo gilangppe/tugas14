@@ -1,0 +1,87 @@
+import java.util.Scanner;
+
+public class HillCipher {
+
+    static int[][] keyMatrix = {
+        {3, 3},
+        {2, 5}
+    };
+
+    static int[][] inverseKeyMatrix = {
+        {15, 17},
+        {20, 9}
+    };
+
+    static String prepareText(String text) {
+        text = text.toUpperCase().replaceAll("[^A-Z]", "");
+        if (text.length() % 2 != 0) {
+            text += "X";
+        }
+        return text;
+    }
+
+    static String encrypt(String plaintext) {
+        plaintext = prepareText(plaintext);
+        StringBuilder cipherText = new StringBuilder();
+
+        for (int i = 0; i < plaintext.length(); i += 2) {
+            int[] vector = {
+                plaintext.charAt(i) - 'A',
+                plaintext.charAt(i + 1) - 'A'
+            };
+
+            for (int row = 0; row < 2; row++) {
+                int value = 0;
+                for (int col = 0; col < 2; col++) {
+                    value += keyMatrix[row][col] * vector[col];
+                }
+                cipherText.append((char) ((value % 26) + 'A'));
+            }
+        }
+        return cipherText.toString();
+    }
+
+    static String decrypt(String cipherText) {
+        cipherText = prepareText(cipherText);
+        StringBuilder plainText = new StringBuilder();
+
+        for (int i = 0; i < cipherText.length(); i += 2) {
+            int[] vector = {
+                cipherText.charAt(i) - 'A',
+                cipherText.charAt(i + 1) - 'A'
+            };
+
+            for (int row = 0; row < 2; row++) {
+                int value = 0;
+                for (int col = 0; col < 2; col++) {
+                    value += inverseKeyMatrix[row][col] * vector[col];
+                }
+                plainText.append((char) ((value % 26) + 'A'));
+            }
+        }
+        return plainText.toString();
+    }
+
+    public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);
+
+        System.out.println("=== PROGRAM HILL CIPHER (JAVA) ===");
+        System.out.print("Masukkan teks: ");
+        String text = input.nextLine();
+
+        System.out.println("\n1. Enkripsi");
+        System.out.println("2. Dekripsi");
+        System.out.print("Pilih menu: ");
+        int choice = input.nextInt();
+
+        if (choice == 1) {
+            System.out.println("Ciphertext: " + encrypt(text));
+        } else if (choice == 2) {
+            System.out.println("Plaintext: " + decrypt(text));
+        } else {
+            System.out.println("Pilihan tidak valid!");
+        }
+
+        input.close();
+    }
+}
